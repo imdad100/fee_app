@@ -316,7 +316,6 @@
       padding: 8px 10px;
     }
 
-    /* ALL DROPDOWNS: PUT 'v' CHEVRON ON THE LEFT SIDE */
     /* ALL DROPDOWNS: PUT 'v' CHEVRON ON THE RIGHT SIDE */
     select.form-select,
     .m-input-group .form-select {
@@ -1628,6 +1627,51 @@
     const MONTH_MAP = { "January":1, "February":2, "March":3, "April":4, "May":5, "June":6, "July":7, "August":8, "September":9, "October":10, "November":11, "December":12 };
     const MONTH_ORDER_LC = { "january":1,"jan":1,"february":2,"feb":2,"march":3,"mar":3,"april":4,"apr":4,"may":5,"june":6,"jun":6,"july":7,"jul":7,"august":8,"aug":8,"september":9,"sep":9,"sept":9,"october":10,"oct":10,"november":11,"nov":11,"december":12,"dec":12 };
 
+    function getClassOrderRank(name) {
+      const s = String(name || '').trim().toLowerCase().replace(/[_.-]+/g, ' ').replace(/\s+/g, ' ');
+      if (!s) return 9999;
+
+      const exactIdx = CLASS_ORDER.findIndex(c => c.toLowerCase() === s);
+      if (exactIdx !== -1) return exactIdx;
+
+      const aliasMap = {
+        'pg': 0, 'playgroup': 0, 'play group': 0, 'pre nursery': 0,
+        'nursery': 1, 'nursary': 1, 'montessori': 1, 'mont': 1,
+        'prep': 2, 'lkg': 2, 'kg 1': 2, 'kg1': 2,
+        'kg': 3, 'ukg': 3, 'kg 2': 3, 'kg2': 3,
+        'one': 4, '1': 4, '1st': 4, 'class 1': 4, 'class one': 4, 'grade 1': 4, 'i': 4,
+        'two': 5, '2': 5, '2nd': 5, 'class 2': 5, 'class two': 5, 'grade 2': 5, 'ii': 5,
+        'three': 6, '3': 6, '3rd': 6, 'class 3': 6, 'class three': 6, 'grade 3': 6, 'iii': 6,
+        'four': 7, '4': 7, '4th': 7, 'class 4': 7, 'class four': 7, 'grade 4': 7, 'iv': 7,
+        'five': 8, '5': 8, '5th': 8, 'class 5': 8, 'class five': 8, 'grade 5': 8, 'v': 8,
+        'six': 9, '6': 9, '6th': 9, 'class 6': 9, 'class six': 9, 'grade 6': 9, 'vi': 9,
+        'seven': 10, '7': 10, '7th': 10, 'class 7': 10, 'class seven': 10, 'grade 7': 10, 'vii': 10,
+        'eight': 11, '8': 11, '8th': 11, 'class 8': 11, 'class eight': 11, 'grade 8': 11, 'viii': 11,
+        'nine': 12, '9': 12, '9th': 12, 'class 9': 12, 'class nine': 12, 'grade 9': 12, 'ix': 12,
+        'ten': 13, '10': 13, '10th': 13, 'class 10': 13, 'class ten': 13, 'grade 10': 13, 'x': 13, 'matric': 13,
+        '1st year': 14, 'first year': 14, '11': 14, '11th': 14, 'class 11': 14, 'grade 11': 14, 'xi': 14,
+        '2nd year': 15, 'second year': 15, '12': 15, '12th': 15, 'class 12': 15, 'grade 12': 15, 'xii': 15
+      };
+      if (Object.prototype.hasOwnProperty.call(aliasMap, s)) return aliasMap[s];
+
+      if (/1st\s*year|first\s*year/.test(s)) return 14;
+      if (/2nd\s*year|second\s*year/.test(s)) return 15;
+
+      const numMatch = s.match(/\b(1[0-2]|[1-9])(?:st|nd|rd|th)?\b/);
+      if (numMatch) {
+        const n = parseInt(numMatch[1], 10);
+        if (n >= 1 && n <= 12) return n + 3;
+      }
+      return 9999;
+    }
+
+    function compareClassNames(a, b) {
+      const rA = getClassOrderRank(a);
+      const rB = getClassOrderRank(b);
+      if (rA !== rB) return rA - rB;
+      return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+    }
+
     const KEY_USER_SESSION = "ims_fee_app_user";
     const KEY_REMEMBER_CREDS = "ims_fee_app_remember_v1";
 
@@ -2146,13 +2190,7 @@
           if (s && !g_classSections[c].includes(s)) g_classSections[c].push(s);
         }
       });
-      g_classes = Object.keys(g_classSections).sort((a, b) => {
-        const iA = CLASS_ORDER.indexOf(a), iB = CLASS_ORDER.indexOf(b);
-        if (iA !== -1 && iB !== -1) return iA - iB;
-        if (iA !== -1) return -1;
-        if (iB !== -1) return 1;
-        return a.localeCompare(b);
-      });
+      g_classes = Object.keys(g_classSections).sort(compareClassNames);
 
       g_months = val(monRes).map(r => String(r.month_name || '').trim()).filter(Boolean);
       g_years = [...new Set(val(yrRes).map(r => String(r.year || '').trim()).filter(Boolean))]
@@ -4212,7 +4250,7 @@
         fsData = (data || []).map(r => ({
           id: r.id, session: r.session || '', classVal: r.class || '', feeName: r.feeName || '',
           amount: Number(r.Amount || 0), savedBy: r.savedBy || ''
-        }).sort((a, b) => {
+        })).sort((a, b) => {
           if (a.session !== b.session) return String(b.session).localeCompare(String(a.session));
           return compareClassNames(a.classVal, b.classVal);
         });
