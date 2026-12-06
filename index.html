@@ -512,7 +512,7 @@
           <img id="fc_st_photo" class="std-mini-photo" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
           <div class="flex-grow-1">
             <div class="fw-bold text-success fs-6" id="fc_st_name">-</div>
-            <div class="small text-dark fw-semibold">S/O: <span id="fc_st_fname">-</span> | ID: <span id="fc_st_id">-</span></div>
+            <div class="small text-dark fw-semibold">Father: <span id="fc_st_fname">-</span> | ID: <span id="fc_st_id">-</span></div>
             <div class="small text-muted fw-bold">Class: <span id="fc_st_class">-</span> (<span id="fc_st_sec">-</span>) | <span id="fc_st_session">-</span></div>
           </div>
         </div>
@@ -606,7 +606,7 @@
               <img id="gf_dispPhoto" class="std-mini-photo" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
               <div class="flex-grow-1">
                 <div class="fw-bold text-success" id="gf_dispName"></div>
-                <div class="small fw-semibold">S/O: <span id="gf_dispFather"></span> | <span id="gf_dispClass"></span></div>
+                <div class="small fw-semibold">Father: <span id="gf_dispFather"></span> | <span id="gf_dispClass"></span></div>
                 <span id="gf_dispDiscount" class="badge bg-warning text-dark"></span>
               </div>
             </div>
@@ -810,7 +810,7 @@
           <img id="sl_st_photo" class="std-mini-photo" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
           <div class="flex-grow-1">
             <div class="fw-bold text-success fs-6" id="sl_st_name">-</div>
-            <div class="small fw-semibold">S/O: <span id="sl_st_fname">-</span> | ID: <span id="sl_st_id">-</span></div>
+            <div class="small fw-semibold">Father: <span id="sl_st_fname">-</span> | ID: <span id="sl_st_id">-</span></div>
             <div class="small text-muted fw-bold">Class: <span id="sl_st_class">-</span> (<span id="sl_st_sec">-</span>) | <span id="sl_st_session">-</span></div>
           </div>
         </div>
@@ -3037,7 +3037,7 @@
           <div class="text-start small">
             <div class="p-2 rounded-3 bg-light border mb-2">
               <div class="fw-bold text-success">${escapeHtml(s.name)} (ID: ${escapeHtml(s.id)})</div>
-              <div>S/O: ${escapeHtml(s.fatherName)} | Class: ${escapeHtml(s.class)} (${escapeHtml(s.section || '-')})</div>
+              <div> Father: ${escapeHtml(s.fatherName)} | Class: ${escapeHtml(s.class)} (${escapeHtml(s.section || '-')})</div>
               <div class="fw-bold text-danger">Total Balance: Rs. ${Number(s.balance).toLocaleString()}</div>
             </div>
             <label class="m-label">Parent WhatsApp Number</label>
@@ -3250,7 +3250,7 @@
       members.forEach(s => {
         grand += s.balance;
         const rows = bfSortFees(s.feeDetails).map(f => `<tr><td>${f.term}</td><td>${f.feeName}</td><td align="right">${f.amount.toLocaleString()}</td></tr>`).join('');
-        bodyHtml += `<div style="margin-bottom:10px; border:1px solid #000; padding:6px;"><div style="background:#f0f0f0; padding:4px; font-weight:bold;">ID: ${s.id} | ${s.name} S/O ${s.fatherName} | ${s.class} (${s.section})</div><table style="width:100%; border-collapse:collapse; font-size:9pt;"><thead><tr><th align="left">Term</th><th align="left">Fee</th><th align="right">Amount</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="2" align="right"><b>Total:</b></td><td align="right"><b>${s.balance.toLocaleString()}</b></td></tr></tfoot></table></div>`;
+        bodyHtml += `<div style="margin-bottom:10px; border:1px solid #000; padding:6px;"><div style="background:#f0f0f0; padding:4px; font-weight:bold;">ID: ${s.id} | ${s.name} Father ${s.fatherName} | ${s.class} (${s.section})</div><table style="width:100%; border-collapse:collapse; font-size:9pt;"><thead><tr><th align="left">Term</th><th align="left">Fee</th><th align="right">Amount</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="2" align="right"><b>Total:</b></td><td align="right"><b>${s.balance.toLocaleString()}</b></td></tr></tfoot></table></div>`;
       });
       const html = `<div class="report-sheet report-sheet-portrait">${buildStdReportHeader('FAMILY FEE VOUCHER (ID: ' + famId + ')')}${bodyHtml}<div style="border-top:2px solid #000; padding-top:6px; text-align:right; font-weight:bold; font-size:12pt;">GRAND TOTAL: ${grand.toLocaleString()}</div>${buildStdReportFooter()}</div>`;
       showHtmlPreview(html, 'portrait');
@@ -3277,7 +3277,7 @@
 
     async function bfOpenView(id) {
       const std = bf_allData.find(s => String(s.id) === String(id));
-      if (std) document.getElementById('bf_viewStdHeader').innerHTML = `<div class="fw-bold text-success">${std.name} (${std.id}) - S/O ${std.fatherName} | ${std.class} (${std.section})</div>`;
+      if (std) document.getElementById('bf_viewStdHeader').innerHTML = `<div class="fw-bold text-success">${std.name} (${std.id}) - Father ${std.fatherName} | ${std.class} (${std.section})</div>`;
       showLoader('LOADING');
       try {
         const { data, error } = await sb.from('Student_Fee_Load_Sheet').select('*').eq('student_id', Number(id)).gt('balance', 0).order('year', { ascending: true });
@@ -3949,7 +3949,7 @@
         rowsHtml += `<tr style="background:#ecfdf5;font-weight:bold;"><td colspan="5" align="right">Total Paid (${dt}):</td><td align="right">${sub.toLocaleString()}</td><td colspan="2"></td></tr>`;
         grand += sub;
       }
-      const stdBar = `<div style="margin-bottom:8px; font-weight:bold; font-size:11px; border:1px solid #000; padding:4px;">ID: ${sl_student.id} | Name: ${sl_student.name} | S/O: ${sl_student.fname} | Class: ${sl_student.class} (${sl_student.section}) | Session: ${sl_student.session}</div>`;
+      const stdBar = `<div style="margin-bottom:8px; font-weight:bold; font-size:11px; border:1px solid #000; padding:4px;">ID: ${sl_student.id} | Name: ${sl_student.name} | Father: ${sl_student.fname} | Class: ${sl_student.class} (${sl_student.section}) | Session: ${sl_student.session}</div>`;
       const tbl = `<table class="print-table"><thead><tr><th>Rec No</th><th>Term</th><th>Fee Name</th><th>Total</th><th>Disc</th><th>Paid</th><th>Bal</th><th>User</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="5" align="right"><b>GRAND TOTAL PAID:</b></td><td align="right"><b>${grand.toLocaleString()}</b></td><td colspan="2"></td></tr></tfoot></table>`;
       showHtmlPreview(`<div class="report-sheet report-sheet-landscape">${buildStdReportHeader('STUDENT FEE LEDGER')}${stdBar}${tbl}${buildStdReportFooter()}</div>`, 'landscape');
     }
