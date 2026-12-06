@@ -2374,7 +2374,7 @@
           ? '<div class="text-center text-muted py-2">No collections</div>'
           : modeEntries.map(([m, a]) => `<div class="d-flex justify-content-between py-1 border-bottom small fw-bold"><span><i class="fas fa-circle text-success me-1" style="font-size:8px;"></i>${m}</span><span class="text-primary">Rs. ${Math.round(a).toLocaleString()}</span></div>`).join('');
 
-        const clsEntries = Object.entries(classBalMap).sort((a, b) => b[1] - a[1]);
+        const clsEntries = Object.entries(classBalMap).sort((a, b) => compareClassNames(a[0], b[0]));
         document.getElementById('dash-class-bal').innerHTML = clsEntries.length === 0
           ? '<div class="text-center text-muted py-2">No pending balance</div>'
           : clsEntries.map(([c, a]) => `<div class="d-flex justify-content-between py-1 border-bottom small fw-bold"><span>${c}</span><span class="text-danger">Rs. ${Math.round(a).toLocaleString()}</span></div>`).join('');
@@ -4212,10 +4212,9 @@
         fsData = (data || []).map(r => ({
           id: r.id, session: r.session || '', classVal: r.class || '', feeName: r.feeName || '',
           amount: Number(r.Amount || 0), savedBy: r.savedBy || ''
-        })).sort((a, b) => {
+        }).sort((a, b) => {
           if (a.session !== b.session) return String(b.session).localeCompare(String(a.session));
-          let iA = CLASS_ORDER.indexOf(a.classVal), iB = CLASS_ORDER.indexOf(b.classVal);
-          return (iA === -1 ? 999 : iA) - (iB === -1 ? 999 : iB);
+          return compareClassNames(a.classVal, b.classVal);
         });
         fsApplyFilters();
       } catch (e) { console.error(e); }
